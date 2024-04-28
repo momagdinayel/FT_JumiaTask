@@ -5,7 +5,6 @@ import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.Actions;
 import org.testng.asserts.SoftAssert;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -58,7 +57,6 @@ public class P02_LoginPage extends BasePage{
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
-
             WebElement product=driver.findElement(By.xpath("(//article//button[@type=\"button\"])["+i+"]/parent::*/parent::*/preceding-sibling::*"));
             String name=product.getAttribute("data-name");
             productNames.add(name);
@@ -76,7 +74,6 @@ public class P02_LoginPage extends BasePage{
         SoftAssert softAssert=new SoftAssert();
         softAssert.assertTrue(productNames.contains(firstItem));
         softAssert.assertTrue(productNames.contains(secondItem));
-
     }
 
     public WebElement successfullyAddedMessage(){
@@ -88,7 +85,6 @@ public class P02_LoginPage extends BasePage{
         double subtotal = 0.0;
         for (int i = 1; i <= 2; i++) {
             WebElement priceElement = driver.findElement(By.xpath("(//div[@class='prc'])["+i+"]"));
-
             String priceText = priceElement.getText().replace("EGP ", "");
             double price = Double.parseDouble(priceText);
             subtotal += price;

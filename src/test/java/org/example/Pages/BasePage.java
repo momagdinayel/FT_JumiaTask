@@ -43,4 +43,8 @@ public BasePage(WebDriver driver){
     waitForVisibility(Element,20);
     return Element.getAttribute(attribute);
     }
+
+
+
 }
+

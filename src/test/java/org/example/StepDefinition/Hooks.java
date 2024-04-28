@@ -30,6 +30,7 @@ public class Hooks {
 
         WebDriverManager.firefoxdriver().setup();
         driver=new FirefoxDriver();
+
         driver.get("https://www.jumia.com.eg/");
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(7));
         driver.manage().window().maximize();
