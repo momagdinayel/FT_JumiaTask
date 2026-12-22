@@ -22,7 +22,13 @@ public class D01_RegisterStepDef{
     }
     @And("user close Ad and click on Account then SignIn")
     public void user_click_Account_SignIn(){
-//        register.click(register.closeAdButton());
+        // the newsletter pop-up only appears sometimes, so close it only when it is shown
+        for (org.openqa.selenium.WebElement closeAd : register.closeAdButtons()) {
+            if (closeAd.isDisplayed()) {
+                closeAd.click();
+                break;
+            }
+        }
         register.click(register.accountButton());
         register.click(register.signIn());
     }

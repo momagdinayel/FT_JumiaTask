@@ -17,11 +17,6 @@ public class D02_LoginStepDef {
     @And("user enter valid email{string} and valid password{string}")
     public void validEmailAndPassword(String email,String password){
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
-        try {
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
         login.sendKeys(register.emailField(),email);
         login.click(register.continueButton());
         login.sendKeys(login.passwordLoginButton(),password);
@@ -33,11 +28,7 @@ public class D02_LoginStepDef {
     public void hoverSupermarketClickBakery(){
         Actions actions=new Actions(driver);
         actions.moveToElement(login.supermarket()).build().perform();
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
+        login.waitForVisibility(login.bakery(),10);
         actions.moveToElement(login.bakery()).click().perform();
 
     }

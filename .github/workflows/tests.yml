@@ -1,0 +1,54 @@
+name: UI tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * 1" # weekly, catches changes on jumia.com.eg
+
+defaults:
+  run:
+    working-directory: JavaWithSeleniumTaskJumia
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # jumia.com.eg sits behind a Cloudflare bot check that blocks automated browsers
+      # (headless and headed), so the live scenarios cannot pass on a CI runner.
+      # What CI can honestly verify is that the project compiles and that every
+      # Gherkin step is bound to a step definition (Cucumber dry run, no browser).
+      - name: Compile
+        run: mvn -B -q -DskipTests test-compile
+
+      - name: Cucumber dry run (feature files match step definitions)
+        run: mvn -B verify -Dcucumber.execution.dry-run=true
+
+      - name: Fail the job if the dry run reported failures
+        # surefire runs with testFailureIgnore=true so the HTML reports are always generated
+        run: |
+          f=target/surefire-reports/TEST-org.example.Runner.Runner.xml
+          grep -q 'failures="0"' "$f" && grep -q 'errors="0"' "$f" \
+            || { echo "::error::Dry run reported failures - see the test-reports artifact"; exit 1; }
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: |
+            JavaWithSeleniumTaskJumia/target/cucumberReports/
+            JavaWithSeleniumTaskJumia/target/cucumber-reports/
+            JavaWithSeleniumTaskJumia/target/surefire-reports/
+          retention-days: 14
