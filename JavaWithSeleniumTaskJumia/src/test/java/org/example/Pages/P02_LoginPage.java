@@ -4,8 +4,11 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.Actions;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.asserts.SoftAssert;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,32 +46,21 @@ public class P02_LoginPage extends BasePage{
             if(i!=2){
             WebElement addToCartButton = driver.findElement(By.xpath("(//article//button[@type=\"button\"])["+i+"]"));
             actions.moveToElement(addToCartButton).build().perform();
-                try {
-                    Thread.sleep(2000);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
+            waitToBeClickable(addToCartButton,10);
             click(addToCartButton);
                 SoftAssert softAssert=new SoftAssert();
                 softAssert.assertTrue(successfullyAddedMessage().isDisplayed());
                 WebElement closeMessageButton=driver.findElement(By.xpath("//button[@class=\"close\"]"));
                 click(closeMessageButton);
-                try {
-                    Thread.sleep(2000);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
+                // wait for the "added" toast to go away instead of sleeping a fixed 2 seconds
+                new WebDriverWait(driver, Duration.ofSeconds(10)).until(
+                        ExpectedConditions.invisibilityOfElementLocated(successMessageLocator()));
 
             WebElement product=driver.findElement(By.xpath("(//article//button[@type=\"button\"])["+i+"]/parent::*/parent::*/preceding-sibling::*"));
             String name=product.getAttribute("data-name");
             productNames.add(name);
 
             }
-        }
-        try {
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
         }
         click(shoppingCart());
         String firstItem=driver.findElement(By.xpath("(//h3)[1]")).getText();
@@ -79,9 +71,11 @@ public class P02_LoginPage extends BasePage{
 
     }
 
+    private By successMessageLocator(){
+        return By.xpath("//aside[@class=\"noti\" and contains(.,'Product added successfully')]");
+    }
     public WebElement successfullyAddedMessage(){
-        By successMessage=By.xpath("//aside[@class=\"noti\" and contains(.,'Product added successfully')]");
-        return driver.findElement(successMessage);
+        return driver.findElement(successMessageLocator());
     }
 
     public double getExpectedItemsPrice(){

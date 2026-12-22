@@ -12,8 +12,11 @@ public class P01_RegisterPage extends BasePage{
     public P01_RegisterPage() {
         super(driver);
     }
+    public java.util.List<WebElement> closeAdButtons(){
+        return driver.findElements(By.cssSelector("button[aria-label='newsletter_popup_close-cta']"));
+    }
     public WebElement closeAdButton(){
-        By closeAdButton=By.xpath("//*[@id=\"pop\"]/div/section/button");
+        By closeAdButton=By.cssSelector("button[aria-label='newsletter_popup_close-cta']");
         return driver.findElement(closeAdButton);
     }
     public WebElement accountButton(){
